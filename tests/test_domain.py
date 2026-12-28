@@ -7,6 +7,7 @@ from repairflow.domain import (
     RuleError,
     available_actions,
     deadline,
+    elapsed_time,
     price_line,
     timing,
     transition,
@@ -70,3 +71,8 @@ class TestRepairs(TestCase):
         later = due + timedelta(days=10)
         self.assertEqual(timing(START, due, later, due), (24, "On time"))
         self.assertEqual(timing(START, due, later, due + timedelta(hours=1)), (25, "Late"))
+
+    def test_elapsed_seconds_do_not_round_through_hours(self):
+        self.assertEqual(elapsed_time(163), "2m 43s")
+        self.assertEqual(elapsed_time(0), "0s")
+        self.assertEqual(elapsed_time(90061.3), "1d 1h 1m 1s")

@@ -41,6 +41,27 @@
         }
     }
 
+    function showTimeline(frm) {
+        const host = frm.fields_dict.stage_timeline?.wrapper;
+        if (!host) return;
+        host.replaceChildren();
+        if (!frm.doc.events?.length) return;
+        const list = document.createElement("ol");
+        list.className = "rf-timeline";
+        list.setAttribute("aria-label", __("Service history"));
+        for (const event of frm.doc.events) {
+            const entry = document.createElement("li");
+            const stage = document.createElement("strong");
+            stage.textContent = event.stage;
+            const time = document.createElement("small");
+            time.textContent = frappe.datetime.str_to_user(event.occurred_at);
+            entry.append(stage, time);
+            if (event === frm.doc.events.at(-1)) entry.setAttribute("aria-current", "step");
+            list.append(entry);
+        }
+        host.append(list);
+    }
+
     function updateTotal(frm) {
         const cents = (frm.doc.lines || []).reduce((sum, row) => sum + Math.round(flt(row.amount) * 100), 0);
         return frm.set_value("estimate", cents / 100);
@@ -54,6 +75,7 @@
     frappe.ui.form.on("Repair Estimate Line", { qty: calculate, rate: calculate, lines_remove: updateTotal });
     frappe.ui.form.on("Repair Ticket", {
         setup(frm) {
+            frappe.require("/assets/repairflow/css/board.css");
             frm.set_query("item_code", "lines", () => ({ filters: { disabled: 0, is_sales_item: 1 } }));
         },
         refresh(frm) {
@@ -61,7 +83,9 @@
             const editable = !saved || ["Received", "Diagnosing"].includes(frm.doc.status);
             frm.toggle_enable(["serial", "company", "customer", "device_item", "priority"], !saved);
             frm.toggle_enable(["complaint", "diagnosis", "lines"], editable);
+            showTimeline(frm);
             if (!saved) return;
+            if (["Closed", "Returned Unrepaired"].includes(frm.doc.status)) frm.disable_save();
             const manager = ["Repair Manager", "System Manager"].some(role => frappe.user.has_role(role));
             if (frm.perm[0].write) {
                 for (const key of stages[frm.doc.status] || []) {

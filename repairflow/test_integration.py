@@ -3,7 +3,7 @@ from frappe.tests import IntegrationTestCase
 
 from repairflow.api import act
 from repairflow.demo import make_masters, make_ticket
-from repairflow.queue import board
+from repairflow.queue import board, dashboard
 from repairflow.repairflow.report.repair_turnaround.repair_turnaround import execute
 
 
@@ -40,6 +40,10 @@ class TestRepairFlow(IntegrationTestCase):
         self.advance("close", "Handover R01")
         self.assertEqual(self.ticket.status, "Closed")
         self.assertEqual(len(self.ticket.events), 9)
+        row = next(r for r in dashboard()["tickets"] if r.name == self.ticket.name)
+        self.assertEqual(row.status, "Closed")
+        self.assertEqual(row.estimate, 1200)
+        self.assertEqual(row.target, "On time")
         self.assertIsNotNone(self.ticket.closed_at)
         self.assertIsNone(self.ticket.device_lock)
         make_ticket(self.company, self.customer, self.serial)
@@ -98,6 +102,8 @@ class TestRepairFlow(IntegrationTestCase):
             frappe.set_user("Guest")
             with self.assertRaises(frappe.PermissionError):
                 board()
+            with self.assertRaises(frappe.PermissionError):
+                dashboard()
         finally:
             frappe.set_user("Administrator")
 
@@ -125,6 +131,7 @@ class TestRepairFlow(IntegrationTestCase):
         ).insert()
         try:
             frappe.set_user(user.name)
+            self.assertIsNone(dashboard()["billing"])
             self.advance("diagnose")
             with self.assertRaises(frappe.PermissionError):
                 self.advance("quote")
@@ -143,6 +150,7 @@ class TestRepairFlow(IntegrationTestCase):
     def test_desk_page_and_report_registered(self):
         from frappe.desk.desk_page import get
 
+        self.assertTrue(frappe.get_meta("Repair Ticket").has_field("stage_timeline"))
         page = get("repair-board")
         self.assertIn("window.RepairFlowBoard", page.get("__script") or page.get("script"))
         self.assertEqual(
@@ -158,3 +166,93 @@ class TestRepairFlow(IntegrationTestCase):
         self.advance("revise")
         self.assertEqual(self.ticket.status, "Diagnosing")
         self.assertIsNone(self.ticket.quotation)
+
+    def test_dashboard_dates_and_unrepaired(self):
+        from unittest.mock import patch
+
+        day = str(self.ticket.received_at)[:10]
+        self.advance("return", "Collected without service")
+        data = dashboard(day, day)
+        row = next(r for r in data["tickets"] if r.name == self.ticket.name)
+        self.assertEqual(row.status, "Returned Unrepaired")
+        self.assertEqual(row.target, "On time")
+        self.assertEqual(row.assignees, [])
+        self.assertFalse(dashboard(to_date="2000-01-01")["tickets"])
+        self.assertFalse(dashboard(from_date="2099-01-01")["tickets"])
+        with self.assertRaises(frappe.ValidationError):
+            dashboard("2026-02-01", "2026-01-01")
+        with self.assertRaises(frappe.ValidationError):
+            dashboard("no-date")
+        with patch("repairflow.queue.DASHBOARD_LIMIT", 0):
+            self.assertEqual(dashboard(day, day), {"too_many": True, "limit": 0})
+
+    def test_assignments_and_report(self):
+        task = frappe.get_doc(
+            {
+                "doctype": "ToDo",
+                "allocated_to": "Administrator",
+                "description": "Diagnose device",
+                "reference_type": "Repair Ticket",
+                "reference_name": self.ticket.name,
+            }
+        ).insert()
+        rows = dashboard()["tickets"]
+        row = next(r for r in rows if r.name == self.ticket.name)
+        self.assertEqual(row.assignees, ["Administrator"])
+        self.assertIn(row.name, [t.name for t in execute({"technician": "Administrator"})[1]])
+        task.status = "Closed"
+        task.save()
+        self.assertNotIn(row.name, [t.name for t in execute({"technician": "Administrator"})[1]])
+
+    def test_dashboard_counts_submitted_invoice_lines_only(self):
+        from erpnext.accounts.doctype.sales_invoice.sales_invoice import make_sales_return
+        from erpnext.selling.doctype.quotation.quotation import make_sales_order
+        from erpnext.selling.doctype.sales_order.sales_order import make_sales_invoice
+        from frappe.utils import nowdate
+
+        self.advance("diagnose")
+        self.advance("quote")
+        frappe.get_doc("Quotation", self.ticket.quotation).submit()
+        self.advance("approve", "Approved in person")
+        order = make_sales_order(self.ticket.quotation)
+        order.delivery_date = nowdate()
+        order.insert()
+        order.submit()
+        invoice = make_sales_invoice(order.name)
+        # A separate sale on the same invoice must stay outside this repair.
+        invoice.append(
+            "items", {"item_code": self.ticket.lines[0].item_code, "qty": 1, "rate": 125}
+        )
+        invoice.set_missing_values()
+        invoice.insert()
+        key = self.ticket.name
+        self.assertNotIn(key, dashboard()["billing"])
+        invoice.submit()
+        self.assertEqual(invoice.base_net_total, 1325)
+        month = str(invoice.posting_date)[:7]
+        self.assertEqual(float(dashboard()["billing"][key][month]), 1200)
+        analyst = frappe.get_doc(
+            {
+                "doctype": "User",
+                "email": f"analyst-{self.serial.lower()}@example.com",
+                "first_name": "Demo Analyst",
+                "send_welcome_email": 0,
+                "roles": [
+                    {"role": role} for role in ("Repair Manager", "Sales User", "Accounts User")
+                ],
+            }
+        ).insert()
+        try:
+            frappe.set_user(analyst.name)
+            self.assertEqual(float(dashboard()["billing"][key][month]), 1200)
+        finally:
+            frappe.set_user("Administrator")
+        credit = make_sales_return(invoice.name)
+        credit.insert()
+        credit.submit()
+        self.assertEqual(float(dashboard()["billing"][key][month]), 0)
+        credit.cancel()
+        self.assertEqual(float(dashboard()["billing"][key][month]), 1200)
+        invoice.reload()
+        invoice.cancel()
+        self.assertNotIn(key, dashboard()["billing"])

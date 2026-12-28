@@ -33,12 +33,12 @@ dialog form {text-align:right}
 <header><div><b><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#79e0c3"/><path d="M9 24V8h9a5 5 0 0 1 0 10H9m8 0 6 6" fill="none" stroke="#102d38" stroke-width="3.6" stroke-linejoin="round"/></svg>RepairFlow</b>
 <span>ERPNext v16 &nbsp; / &nbsp; Sample data</span></div></header>
 <main>
-<div class="title"><div><h1>Repair board</h1><p>Filter by deadline or stage. Open a ticket to see the next step.</p></div>
-<button class="action" id="clear">Reset filters</button></div>
+<div class="title"><div><h1>Repair board</h1><p>Select a metric or chart to explore matching tickets.</p></div></div>
 <div id="board"></div>
 </main>
 <dialog aria-labelledby="ticket-title"><h2 id="ticket-title"></h2><dl></dl><strong>Next step</strong><p></p>
 <form method="dialog"><button class="action">Back to board</button></form></dialog>
+<script src="../repairflow/public/js/metrics.js"></script>
 <script src="../repairflow/public/js/board.js"></script>
 <script>
 const samples = [
@@ -51,12 +51,40 @@ const samples = [
     [122,"Iris Sound","Amplifier","IS-1285","In Repair",2250,987],
     [123,"Cedar House","USB interface","CH-4125","Received",0,2390],
 ];
-const tickets = samples.map(([id, customer, device_item, serial, status, estimate, minutes_left]) => ({
-    name: "RF-2026-00" + id, customer, device_item, serial, status, estimate, minutes_left,
-    currency:"INR", priority: [112,115,120].includes(id) ? "Urgent" : "Standard",
-    target: minutes_left < 0 ? "Overdue" : minutes_left <= 360 ? "Due soon" : "On track",
-}));
+const staff = ["Asha Rao", "Kabir Roy", "Nia Patel"];
+const stamp = ms => new Date(ms).toISOString().slice(0, 19).replace("T", " ");
+const now = Date.UTC(2026, 11, 28, 12);
+const tickets = samples.map(([id, customer, device_item, serial, status, estimate, minutes_left], i) => {
+    const priority = [112,115,120].includes(id) ? "Urgent" : "Standard";
+    const due = now + minutes_left * 60000;
+    return {
+        name: "RF-2026-00" + id, customer, device_item, serial, status, estimate, minutes_left,
+        currency: "INR", priority, company: "Sample Audio Workshop",
+        received_at: stamp(due - (priority === "Urgent" ? 24 : 72) * 3600000), due_at: stamp(due),
+        assignees: i === 7 ? [] : [staff[i % staff.length]],
+        target: minutes_left < 0 ? "Overdue" : minutes_left <= 360 ? "Due soon" : "On track",
+    };
+});
+const billing = {};
+for (let i = 0; i < 18; i++) {
+    const source = tickets[i % samples.length];
+    const start = Date.UTC(2026, 6 + Math.floor(i / 3), 2 + (i % 3) * 6, 9);
+    const late = i % 6 === 0;
+    const unrepaired = i === 4 || i === 11;
+    const name = "RF-2026-" + String(i + 1).padStart(5, "0");
+    const estimate = unrepaired ? 0 : (source.estimate || 800);
+    const closed_at = stamp(start + (late ? 76 : 30) * 3600000);
+    tickets.push({
+        ...source, name, serial: "RF-DEMO-" + (i + 1), estimate, received_at: stamp(start),
+        status: unrepaired ? "Returned Unrepaired" : "Closed", target: late ? "Late" : "On time",
+        closed_at, priority: "Standard", due_at: stamp(start + 72 * 3600000),
+        elapsed: late ? "3d 4h" : "1d 6h", minutes_left: 0,
+    });
+    if (!unrepaired && i % 5 !== 0) billing[name] = { [closed_at.slice(0, 7)]: String(estimate) };
+}
 const next = {
+    "Closed": "The customer collected the repaired device. The ticket is locked and stays in return history.",
+    "Returned Unrepaired": "The customer declined the repair and collected the device.",
     "Received": "Start diagnosis and add parts or labour to the estimate.",
     "Diagnosing": "Enter the diagnosis and rates. A manager can then create the draft quotation.",
     "Awaiting Approval": "Review the quotation in ERPNext. Two cables at ₹350 each and ₹500 for labour give a ₹1,200 subtotal. Submit the quote and record the customer's approval reference before repair.",
@@ -73,12 +101,21 @@ function openTicket(ticket) {
         const dt = document.createElement("dt"), dd = document.createElement("dd");
         dt.textContent = term; dd.textContent = ticket[key]; dl.append(dt,dd);
     }
+    dialog.querySelector("strong").textContent = ticket.closed_at ? "Outcome" : "Next step";
     dialog.querySelector("p").textContent = next[ticket.status];
     dialog.showModal();
 }
-function display() { window.RepairFlowBoard(document.getElementById("board"), {tickets}, openTicket); }
-document.getElementById("clear").onclick = display;
-display();
+const board = window.RepairFlowBoard(document.getElementById("board"), {
+    open: openTicket,
+    load: async ({ from_date, to_date }) => ({
+        tickets: tickets.filter(t => {
+            const date = t.received_at.slice(0, 10);
+            return (!from_date || date >= from_date) && (!to_date || date <= to_date);
+        }),
+        billing,
+    }),
+});
+board.refresh();
 </script>
 </body>
 </html>

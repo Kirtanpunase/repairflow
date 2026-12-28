@@ -84,3 +84,12 @@ def timing(received, due, now, finished=None):
     if due - now <= timedelta(hours=6):
         return hours, "Due soon"
     return hours, "On track"
+
+
+def elapsed_time(seconds):
+    """Format actual elapsed seconds without rounding through decimal hours."""
+    minutes, seconds = divmod(max(0, int(seconds)), 60)
+    hours, minutes = divmod(minutes, 60)
+    days, hours = divmod(hours, 24)
+    parts = ((days, "d"), (hours, "h"), (minutes, "m"), (seconds, "s"))
+    return " ".join(f"{n}{suffix}" for n, suffix in parts if n) or "0s"

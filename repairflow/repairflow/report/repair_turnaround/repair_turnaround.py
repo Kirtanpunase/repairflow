@@ -16,13 +16,15 @@ def execute(filters=None):
             ("serial", _("Serial"), "Data", None, 145),
             ("status", _("Stage"), "Data", None, 165),
             ("target", _("Target"), "Data", None, 105),
-            ("hours", _("Hours elapsed"), "Float", None, 130),
+            ("elapsed", _("Elapsed"), "Data", None, 140),
             ("received_at", _("Received"), "Datetime", None, 175),
             ("due_at", _("Due"), "Datetime", None, 175),
             ("closed_at", _("Returned"), "Datetime", None, 175),
             ("estimate", _("Estimate"), "Currency", "currency", 130),
             ("quotation", _("Quotation"), "Link", "Quotation", 175),
+            ("assigned_to", _("Assigned to"), "Data", None, 190),
             ("company", _("Company"), "Link", "Company", 150),
+            ("hours", _("Hours elapsed"), "Float", None, 130),
         ]
     ]
     stages = Counter(row.status for row in rows)

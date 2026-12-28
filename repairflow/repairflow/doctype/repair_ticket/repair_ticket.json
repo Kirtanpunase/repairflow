@@ -3,7 +3,7 @@
  "doctype": "DocType",
  "module": "RepairFlow",
  "creation": "2026-12-28 12:00:00.000000",
- "modified": "2026-12-28 12:00:00.000000",
+ "modified": "2026-12-28 18:15:00.000000",
  "modified_by": "Administrator",
  "owner": "Administrator",
  "fields": [
@@ -131,6 +131,10 @@
    "description": "Use whole quantities and the item's stock unit. Enter rates before taxes."
   },
   {
+   "fieldname": "totals_section",
+   "fieldtype": "Section Break"
+  },
+  {
    "fieldname": "currency",
    "fieldtype": "Link",
    "label": "Currency",
@@ -165,6 +169,12 @@
    "label": "Service history"
   },
   {
+   "fieldname": "stage_timeline",
+   "fieldtype": "HTML",
+   "label": "Timeline",
+   "print_hide": 1
+  },
+  {
    "fieldname": "events",
    "fieldtype": "Table",
    "label": "Stage changes",
@@ -191,11 +201,13 @@
   "diagnosis",
   "charges",
   "lines",
+  "totals_section",
   "currency",
   "estimate",
   "totals_right",
   "quotation",
   "history",
+  "stage_timeline",
   "events"
  ],
  "engine": "InnoDB",
