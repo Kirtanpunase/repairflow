@@ -1,0 +1,63 @@
+.rf-board {
+    --rf-ink:#172c39; --rf-dim:#5e707b; --rf-line:#dce4e8; --rf-accent:#11695d;
+    font:14px/1.45 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    font-variant-numeric:tabular-nums; color:var(--rf-ink); width:100%; margin:18px auto;
+}
+.rf-board * {box-sizing:border-box}
+.rf-board button {cursor:pointer; font:inherit}
+.rf-board :focus-visible {outline:3px solid #259e96; outline-offset:2px}
+.rf-metrics {display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin:0 0 22px}
+.rf-board [data-kind="0"] {--accent:#2b5776; --pale:#e9f2ff}
+.rf-board [data-kind="1"] {--accent:#b23635; --pale:#ffece7}
+.rf-board [data-kind="2"] {--accent:#975207; --pale:#fff1da}
+.rf-board [data-kind="3"] {--accent:#107064; --pale:#dcf5ea}
+.rf-board .rf-metric,.rf-panel {background:#fff; border:1px solid var(--rf-line); border-radius:14px; box-shadow:0 2px 3px #17374c04}
+.rf-board .rf-metric {padding:20px; display:flex; align-items:center; justify-content:space-between; color:var(--rf-ink); text-align:left; flex-direction:row-reverse}
+.rf-board .rf-metric:hover {background:#f9fcfc}
+.rf-board .rf-metric[aria-pressed=true] {border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent)}
+.rf-icon {background:var(--pale); color:var(--accent); padding:11px; border-radius:50%; display:flex}
+.rf-icon svg {width:22px; height:22px}
+.rf-summary {display:grid; gap:5px}
+.rf-summary span {font-size:14px; font-weight:500; color:var(--rf-dim)}
+.rf-summary strong {font-size:30px; font-weight:650; line-height:1.1; letter-spacing:-1px}
+.rf-panel {overflow:hidden}
+.rf-tools,.rf-foot,.rf-heading {display:flex; align-items:center; gap:12px}
+.rf-tools {padding:20px 22px; flex-wrap:wrap}
+.rf-heading {margin-right:auto; font-size:18px; letter-spacing:-.4px}
+.rf-count {color:#456072; background:#edf2f5; border-radius:8px; padding:2px 9px; font-size:13px}
+.rf-board .rf-search,.rf-board .rf-stage {padding:10px 13px; border:1px solid #cfdbdf; background:white; color:#304956; border-radius:8px; font:inherit; font-size:13px; height:39px}
+.rf-search {width:240px}
+.rf-scroll {overflow:auto}
+.rf-board .rf-table {width:100%; margin:0; border-collapse:collapse; text-align:left; white-space:nowrap; color:var(--rf-ink); font-size:14px}
+.rf-table th,.rf-table td {border-top:1px solid #e6ecee; padding:14px 18px; vertical-align:middle}
+.rf-table th {background:#f6f8fa; color:#526674; font-size:12px; font-weight:600; padding-top:11px; padding-bottom:11px}
+.rf-table td:first-child,.rf-table th:first-child {padding-left:22px}
+.rf-table tr td:nth-child(4),.rf-table tr th:nth-child(4) {text-align:right; padding-right:34px}
+.rf-table td:nth-child(2) {max-width:280px; overflow:hidden; text-overflow:ellipsis}
+.rf-table tbody tr {cursor:pointer}
+.rf-table tbody tr:hover {background:#f4faf8}
+.rf-table small {display:block; margin-top:3px; font-size:12px; color:var(--rf-dim)}
+.rf-table strong {font-weight:550}
+.rf-table .rf-link {background:none; border:0; padding:0; color:#0c6c63; font-weight:650}
+.rf-link:hover {text-decoration:underline}
+.rf-pill {font-size:12px; display:inline-flex; align-items:center; padding:5px 10px; border-radius:16px; background:#eef2f4; color:#455867; font-weight:550}
+.rf-pill:before {content:""; display:inline-block; background:currentColor; border-radius:50%; width:6px; height:6px; margin-right:7px}
+.rf-pill[data-stage="Diagnosing"] {background:#e8f2ff; color:#2d5f9e}
+.rf-pill[data-stage="Awaiting Approval"] {background:#fff0db; color:#894800}
+.rf-pill[data-stage="Quality Check"] {background:#f1ebfb; color:#6944a5}
+.rf-pill[data-stage="In Repair"] {background:#e0f5f6; color:#126674}
+.rf-pill[data-stage="Ready for Return"] {background:#e1f5e9; color:#1a6544}
+.rf-due {color:var(--accent)}
+.rf-arrow {color:#738997; font-size:22px}
+.rf-empty {padding:45px; text-align:center; color:var(--rf-dim)}
+.rf-foot {padding:15px 22px; font-size:12px; justify-content:space-between; color:var(--rf-dim); border-top:1px solid var(--rf-line)}
+@media(max-width:860px) {
+    .rf-metrics {grid-template-columns:repeat(2,1fr); gap:9px}
+    .rf-board .rf-metric {padding:13px}
+    .rf-board .rf-heading {width:100%}
+    .rf-board .rf-search {width:auto; min-width:120px; flex:1}
+    .rf-icon {padding:7px}
+    .rf-tools {padding:14px; gap:8px}
+    .rf-board .rf-stage {max-width:43%}
+    .rf-board .rf-summary strong {font-size:24px}
+}

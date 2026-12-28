@@ -1,0 +1,28 @@
+{
+ "name": "Repair Turnaround",
+ "doctype": "Report",
+ "module": "RepairFlow",
+ "creation": "2026-12-28 12:00:00.000000",
+ "modified": "2026-12-28 12:00:00.000000",
+ "modified_by": "Administrator",
+ "owner": "Administrator",
+ "report_name": "Repair Turnaround",
+ "ref_doctype": "Repair Ticket",
+ "report_type": "Script Report",
+ "is_standard": "Yes",
+ "roles": [
+  {
+   "role": "Repair Technician"
+  },
+  {
+   "role": "Repair Manager"
+  },
+  {
+   "role": "System Manager"
+  }
+ ],
+ "filters": [],
+ "columns": [],
+ "disabled": 0,
+ "prepared_report": 0
+}

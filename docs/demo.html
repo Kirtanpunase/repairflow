@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RepairFlow · Interactive repair board</title>
+<link rel="stylesheet" href="../repairflow/public/css/board.css">
+<style>
+* { box-sizing:border-box }
+body {margin:0;background:#f4f7f8;color:#172c39;font:15px/1.5 "Segoe UI",Arial,sans-serif}
+header {background:#102d38;color:white}
+header div, main {width:min(1160px,94%); margin:auto}
+header div, header b, .title {display:flex; align-items:center;gap:13px}
+header div {height:68px;justify-content:space-between}
+header b {font-size:21px; letter-spacing:-.5px}
+header span {color:#cce6e4; font-size:13px}
+.title {justify-content:space-between;margin:29px 0 23px}
+.title p {margin:5px 0;color:#546976;font-size:14px}
+h1 {font-size:31px; letter-spacing:-1.1px; margin:0}
+button {cursor:pointer}
+.action {padding:11px 17px; background:#11695d;color:white;font-size:14px;font-weight:600;border:0;border-radius:9px;white-space:nowrap}
+dialog {padding:27px;border-radius:16px;border:0;color:inherit;max-width:min(90%,440px);width:100%}
+dialog::backdrop {background:#071e28a1}
+dialog h2 {margin:0 0 10px;font-size:23px}
+dialog dl {display:grid;grid-template-columns:1fr 1.25fr; gap:12px 6px;margin:25px 0}
+dialog dt {color:#526674} dialog dd {margin:0;font-weight:bold}
+dialog p {color:#405964}
+dialog form {text-align:right}
+@media(max-width:580px){.title {align-items:flex-start;flex-wrap:wrap;margin-top:20px} header span {font-size:11px}}
+</style>
+</head>
+<body>
+<header><div><b><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#79e0c3"/><path d="M9 24V8h9a5 5 0 0 1 0 10H9m8 0 6 6" fill="none" stroke="#102d38" stroke-width="3.6" stroke-linejoin="round"/></svg>RepairFlow</b>
+<span>ERPNext v16 &nbsp; / &nbsp; Sample data</span></div></header>
+<main>
+<div class="title"><div><h1>Repair board</h1><p>Filter by deadline or stage. Open a ticket to see the next step.</p></div>
+<button class="action" id="clear">Reset filters</button></div>
+<div id="board"></div>
+</main>
+<dialog aria-labelledby="ticket-title"><h2 id="ticket-title"></h2><dl></dl><strong>Next step</strong><p></p>
+<form method="dialog"><button class="action">Back to board</button></form></dialog>
+<script src="../repairflow/public/js/board.js"></script>
+<script>
+const samples = [
+    [108,"River Audio","Studio headset","HA-4007","Awaiting Approval",1200,-215],
+    [112,"Aster Studio","Field recorder","AR-1053","In Repair",1850,-55],
+    [115,"Copper Films","Camera rig","CF-2791","Quality Check",3400,80],
+    [119,"Pine Workshop","Studio monitor","PM-0195","Ready for Return",950,164],
+    [120,"Bluejay Events","Microphone","BJ-7154","Diagnosing",0,325],
+    [121,"Vega Design","Pen display","VD-0045","Received",0,725],
+    [122,"Iris Sound","Amplifier","IS-1285","In Repair",2250,987],
+    [123,"Cedar House","USB interface","CH-4125","Received",0,2390],
+];
+const tickets = samples.map(([id, customer, device_item, serial, status, estimate, minutes_left]) => ({
+    name: "RF-2026-00" + id, customer, device_item, serial, status, estimate, minutes_left,
+    currency:"INR", priority: [112,115,120].includes(id) ? "Urgent" : "Standard",
+    target: minutes_left < 0 ? "Overdue" : minutes_left <= 360 ? "Due soon" : "On track",
+}));
+const next = {
+    "Received": "Start diagnosis and add parts or labour to the estimate.",
+    "Diagnosing": "Enter the diagnosis and rates. A manager can then create the draft quotation.",
+    "Awaiting Approval": "Review the quotation in ERPNext. Two cables at ₹350 each and ₹500 for labour give a ₹1,200 subtotal. Submit the quote and record the customer's approval reference before repair.",
+    "In Repair": "Record the work performed and send the device for a quality check.",
+    "Quality Check": "Record the results. If the device fails, send it back for rework with a reason.",
+    "Ready for Return": "Return the device to the customer and record the handover reference.",
+};
+function openTicket(ticket) {
+    const dialog = document.querySelector("dialog");
+    dialog.querySelector("h2").textContent = ticket.name;
+    const dl = dialog.querySelector("dl");
+    dl.replaceChildren();
+    for (const [term, key] of Object.entries({ Customer:"customer", Device:"device_item", Serial:"serial", Stage:"status", Priority:"priority" })) {
+        const dt = document.createElement("dt"), dd = document.createElement("dd");
+        dt.textContent = term; dd.textContent = ticket[key]; dl.append(dt,dd);
+    }
+    dialog.querySelector("p").textContent = next[ticket.status];
+    dialog.showModal();
+}
+function display() { window.RepairFlowBoard(document.getElementById("board"), {tickets}, openTicket); }
+document.getElementById("clear").onclick = display;
+display();
+</script>
+</body>
+</html>

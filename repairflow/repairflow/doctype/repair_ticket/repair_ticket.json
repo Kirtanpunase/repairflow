@@ -1,0 +1,236 @@
+{
+ "name": "Repair Ticket",
+ "doctype": "DocType",
+ "module": "RepairFlow",
+ "creation": "2026-12-28 12:00:00.000000",
+ "modified": "2026-12-28 12:00:00.000000",
+ "modified_by": "Administrator",
+ "owner": "Administrator",
+ "fields": [
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "label": "Customer",
+   "options": "Customer",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "device_item",
+   "fieldtype": "Link",
+   "label": "Device model",
+   "options": "Item",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "serial",
+   "fieldtype": "Data",
+   "label": "Device serial",
+   "reqd": 1,
+   "in_list_view": 1,
+   "search_index": 1,
+   "description": "Enter the serial printed on the customer's device."
+  },
+  {
+   "fieldname": "device_lock",
+   "fieldtype": "Data",
+   "label": "Active serial",
+   "hidden": 1,
+   "unique": 1,
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "right",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Stage",
+   "options": "Received\nDiagnosing\nAwaiting Approval\nIn Repair\nQuality Check\nReady for Return\nClosed\nReturned Unrepaired",
+   "default": "Received",
+   "read_only": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "no_copy": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "priority",
+   "fieldtype": "Select",
+   "label": "Priority",
+   "options": "Standard\nUrgent",
+   "default": "Standard",
+   "reqd": 1,
+   "description": "Standard 72 hours \u00b7 Urgent 24 hours"
+  },
+  {
+   "fieldname": "received_at",
+   "fieldtype": "Datetime",
+   "label": "Received at",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "due_at",
+   "fieldtype": "Datetime",
+   "label": "Return due",
+   "read_only": 1,
+   "in_list_view": 1,
+   "no_copy": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "closed_at",
+   "fieldtype": "Datetime",
+   "label": "Returned at",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "details",
+   "fieldtype": "Section Break",
+   "label": "Inspection"
+  },
+  {
+   "fieldname": "complaint",
+   "fieldtype": "Small Text",
+   "label": "Reported issue",
+   "reqd": 1
+  },
+  {
+   "fieldname": "details_right",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "diagnosis",
+   "fieldtype": "Small Text",
+   "label": "Diagnosis"
+  },
+  {
+   "fieldname": "charges",
+   "fieldtype": "Section Break",
+   "label": "Repair estimate"
+  },
+  {
+   "fieldname": "lines",
+   "fieldtype": "Table",
+   "label": "Parts and services",
+   "options": "Repair Estimate Line",
+   "description": "Use whole quantities and the item's stock unit. Enter rates before taxes."
+  },
+  {
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency",
+   "read_only": 1,
+   "fetch_from": "company.default_currency"
+  },
+  {
+   "fieldname": "estimate",
+   "fieldtype": "Currency",
+   "label": "Estimated subtotal",
+   "options": "currency",
+   "precision": "2",
+   "read_only": 1,
+   "default": "0"
+  },
+  {
+   "fieldname": "totals_right",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "quotation",
+   "fieldtype": "Link",
+   "label": "Quotation",
+   "options": "Quotation",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "history",
+   "fieldtype": "Section Break",
+   "label": "Service history"
+  },
+  {
+   "fieldname": "events",
+   "fieldtype": "Table",
+   "label": "Stage changes",
+   "options": "Repair Event",
+   "read_only": 1,
+   "no_copy": 1
+  }
+ ],
+ "field_order": [
+  "company",
+  "customer",
+  "device_item",
+  "serial",
+  "device_lock",
+  "right",
+  "status",
+  "priority",
+  "received_at",
+  "due_at",
+  "closed_at",
+  "details",
+  "complaint",
+  "details_right",
+  "diagnosis",
+  "charges",
+  "lines",
+  "currency",
+  "estimate",
+  "totals_right",
+  "quotation",
+  "history",
+  "events"
+ ],
+ "engine": "InnoDB",
+ "links": [],
+ "actions": [],
+ "permissions": [
+  {
+   "role": "Repair Technician",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "report": 1,
+   "print": 1
+  },
+  {
+   "role": "Repair Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "report": 1,
+   "print": 1
+  },
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "report": 1,
+   "print": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "track_changes": 1,
+ "autoname": "format:RF-{YYYY}-{#####}",
+ "naming_rule": "Expression",
+ "search_fields": "serial,customer,device_item"
+}
